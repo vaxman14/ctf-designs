@@ -1,0 +1,971 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מדריך יסודות לוייב קודרים</title>
+<meta name="description" content="מדריך יסודות בעברית לוייב קודרים: מונחים, HTTP ו-HTTPS, שפות, אחסון, מסדי נתונים, אפליקציות, Git, תשלומים וצ'קליסט אבטחה.">
+<meta property="og:title" content="מדריך יסודות לוייב קודרים">
+<meta property="og:description" content="מונחים, אחסון, אפליקציות, Git וצ'קליסט אבטחה, בעברית ועם קישורים רשמיים.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ctfdesigns.com/vcmanual">
+<link rel="canonical" href="https://ctfdesigns.com/vcmanual">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbfaf7;--panel:#ffffff;--text:#1d1c1a;--muted:#6b675f;--line:#e7e3da;--accent:#c2410c;--accent-soft:#fff1e8;--code:#f3f0ea;--mark:#ffe08a;--side:300px}
+@media (prefers-color-scheme:dark){:root{--bg:#141311;--panel:#1c1b18;--text:#ece9e2;--muted:#a19c91;--line:#2f2d29;--accent:#fb923c;--accent-soft:#2a1d13;--code:#26241f;--mark:#7a5a00}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.75 Heebo,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;-webkit-text-size-adjust:100%}
+bdi{unicode-bidi:isolate}
+code,pre,kbd{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;direction:ltr;unicode-bidi:isolate}
+code{background:var(--code);padding:.1em .35em;border-radius:5px;font-size:.86em;white-space:nowrap}
+pre{background:var(--code);padding:14px 16px;border-radius:10px;overflow-x:auto;text-align:left}
+pre code{background:none;padding:0;white-space:pre}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topin{max-width:1240px;margin:0 auto;padding:10px 16px;display:flex;gap:12px;align-items:center}
+.brand{font-weight:800;text-decoration:none;color:var(--text);white-space:nowrap}
+.brand span{color:var(--accent)}
+.search{position:relative;flex:1;max-width:520px;margin-inline-start:auto}
+.search input{width:100%;font:inherit;font-size:16px;padding:9px 40px 9px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);outline:none}
+.search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.search svg{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--muted);pointer-events:none}
+.results{position:absolute;top:calc(100% + 6px);inset-inline:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.14);max-height:min(70vh,520px);overflow:auto;display:none}
+.results.open{display:block}
+.results a{display:block;padding:10px 14px;border-bottom:1px solid var(--line);color:var(--text);text-decoration:none}
+.results a:last-child{border-bottom:0}
+.results a:hover,.results a.active{background:var(--accent-soft)}
+.results .rt{font-weight:700;font-size:15px}
+.results .rp{font-size:12px;color:var(--muted)}
+.results .rs{font-size:14px;color:var(--muted);line-height:1.5;margin-top:2px}
+.results .none{padding:14px;color:var(--muted);font-size:15px}
+mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px;display:grid;grid-template-columns:var(--side) minmax(0,1fr);gap:40px}
+nav.toc{position:sticky;top:70px;align-self:start;max-height:calc(100vh - 86px);overflow:auto;padding:24px 0 24px 8px;font-size:15px}
+.toc h2{font-size:13px;letter-spacing:.04em;color:var(--muted);margin:0 0 10px;font-weight:700}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc>ol>li{margin:2px 0}
+.toc>ol>li>a{font-weight:600}
+.toc ol ol{padding-inline-start:14px;border-inline-start:1px solid var(--line);margin:2px 0 8px}
+.toc a{display:block;padding:3px 8px;border-radius:7px;color:var(--text);text-decoration:none;line-height:1.45}
+.toc li.sub a{color:var(--muted);font-size:14px}
+.toc a:hover{background:var(--accent-soft)}
+.toc a.current{background:var(--accent-soft);color:var(--accent)}
+main{padding:28px 0 80px;min-width:0}
+main h1{font-size:clamp(30px,5vw,44px);line-height:1.2;margin:8px 0 6px;font-weight:800}
+.meta{color:var(--muted);font-size:14px;margin-bottom:28px}
+main h2{font-size:clamp(23px,3.2vw,29px);line-height:1.3;margin:56px 0 12px;padding-top:8px;border-top:1px solid var(--line);font-weight:800}
+main section:first-of-type>h2{border-top:0;margin-top:8px}
+main h3{font-size:20px;margin:32px 0 8px;font-weight:700}
+main p,main li{max-width:74ch}
+main ul,main ol{padding-inline-start:24px}
+main li{margin:6px 0}
+.tablewrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.55}
+th,td{padding:10px 12px;text-align:right;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:var(--code);font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600}
+.menu-btn{display:none;font:inherit;font-size:14px;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:10px;padding:8px 12px;cursor:pointer}
+.kbd{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:0 5px;position:absolute;left:10px;top:50%;transform:translateY(-50%)}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;padding:22px 16px;text-align:center}
+.totop{position:fixed;bottom:18px;left:18px;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:18px;cursor:pointer;display:none}
+.totop.show{display:block}
+@media (max-width:900px){
+ .wrap{grid-template-columns:1fr;gap:0}
+ nav.toc{position:fixed;top:58px;inset-inline:0;bottom:0;background:var(--bg);z-index:15;padding:16px 20px 40px;max-height:none;display:none}
+ nav.toc.open{display:block}
+ .menu-btn{display:inline-block}
+ .kbd{display:none}
+ .brand .long{display:none}
+ body{font-size:16px}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="topin">
+ <a class="brand" href="/">CTF <span>Designs</span><span class="long"> · מדריך לוייב קודרים</span></a>
+ <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="toc">תוכן עניינים</button>
+ <div class="search" role="search">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+  <input id="q" type="search" placeholder="חיפוש במדריך, למשל RLS, HTTPS, Vercel" autocomplete="off" aria-label="חיפוש במדריך" aria-controls="results">
+  <span class="kbd">/</span>
+  <div class="results" id="results" role="listbox"></div>
+ </div>
+</div></header>
+<div class="wrap">
+ <nav class="toc" id="toc" aria-label="תוכן עניינים">
+  <h2>תוכן עניינים</h2>
+  <ol>
+<li><a href="#s1">למי המדריך הזה</a><ol>
+</ol></li>
+<li><a href="#s2">מילון מונחים בסיסי</a><ol>
+</ol></li>
+<li><a href="#s3">איך האינטרנט עובד: HTTP, HTTPS, דומיין ו-DNS</a><ol>
+<li class="sub"><a href="#s4">HTTP מול HTTPS</a></li>
+<li class="sub"><a href="#s5">קודי סטטוס שכדאי להכיר</a></li>
+</ol></li>
+<li><a href="#s6">איזו שפת תכנות מתאימה למה</a><ol>
+<li class="sub"><a href="#s7">HTML ו-CSS</a></li>
+<li class="sub"><a href="#s8">Frameworks שכדאי להכיר בשם</a></li>
+</ol></li>
+<li><a href="#s9">איפה לארח אתר: Vercel, Netlify, Cloudflare ועוד</a><ol>
+<li class="sub"><a href="#s10">איך לבחור בפועל</a></li>
+<li class="sub"><a href="#s11">כשצריך שרת שרץ כל הזמן</a></li>
+</ol></li>
+<li><a href="#s12">Backend ומסד נתונים: Supabase, Firebase, Neon</a><ol>
+<li class="sub"><a href="#s13">SQL מול NoSQL, בקצרה</a></li>
+</ol></li>
+<li><a href="#s14">אפליקציות: Native, React Native, Flutter או PWA</a><ol>
+<li class="sub"><a href="#s15">אז מה לבחור</a></li>
+<li class="sub"><a href="#s16">מה עולה להיכנס לחנויות</a></li>
+</ol></li>
+<li><a href="#s17">Git ו-GitHub: כפתור ה-Undo של כל הפרויקט</a><ol>
+</ol></li>
+<li><a href="#s18">התחברות משתמשים ותשלומים</a><ol>
+<li class="sub"><a href="#s19">התחברות (Auth)</a></li>
+<li class="sub"><a href="#s20">תשלומים</a></li>
+</ol></li>
+<li><a href="#s21">צ&#x27;קליסט אבטחה לכל אתר ואפליקציה</a><ol>
+<li class="sub"><a href="#s22">1. סודות ומפתחות (Secrets)</a></li>
+<li class="sub"><a href="#s23">2. HTTPS והתעבורה</a></li>
+<li class="sub"><a href="#s24">3. מסד הנתונים והרשאות</a></li>
+<li class="sub"><a href="#s25">4. התקפות קלאסיות שצריך להכיר</a></li>
+<li class="sub"><a href="#s26">5. עוגיות וכותרות אבטחה</a></li>
+<li class="sub"><a href="#s27">6. חשבונות, תלויות ותחזוקה</a></li>
+<li class="sub"><a href="#s28">7. פרטיות</a></li>
+<li class="sub"><a href="#s29">בדיקה מהירה לפני עלייה לאוויר</a></li>
+</ol></li>
+<li><a href="#s30">איך לעבוד נכון עם כלי AI לקוד</a><ol>
+</ol></li>
+<li><a href="#s31">טעויות נפוצות וקישורים שימושיים</a><ol>
+<li class="sub"><a href="#s32">הטעויות שהכי הרבה רואים</a></li>
+<li class="sub"><a href="#s33">קישורים שימושיים</a></li>
+</ol></li>
+  </ol>
+ </nav>
+ <main id="content">
+  <h1>מדריך יסודות לוייב קודרים</h1>
+  <div class="meta">עודכן: 4 בדצמבר 2026 · מחירים ומסלולים משתנים, תמיד בדקו בקישור הרשמי</div>
+<section class="level2">
+<h2 id="s1">למי המדריך הזה</h2>
+<p>המדריך הזה הוא למי שבונה עם <bdi dir="ltr">AI</bdi> (<bdi dir="ltr">Claude, Cursor, Lovable, Bolt</bdi> וכו') ורוצה להבין מה בעצם קורה מתחת למכסה המנוע. לא צריך לדעת לכתוב קוד כדי לקרוא אותו, אבל צריך לדעת את המושגים האלה כדי לא להיתקע, לא לשרוף כסף ולא להדליף מפתחות.</p>
+<p>הכלל הכי חשוב: ה-<bdi dir="ltr">AI</bdi> כותב את הקוד, אבל <strong>אתם</strong> אחראים על ההחלטות. איפה זה רץ, כמה זה עולה, מי יכול לגשת לנתונים, ומה קורה כשמשהו נשבר. מי שלא מבין את הבסיס, לא יודע לשאול את השאלה הנכונה וגם לא יודע לזהות כשה-<bdi dir="ltr">AI</bdi> טועה.</p>
+<p>איך לקרוא: כל פרק עומד בפני עצמו. מושגים טכניים נשארים באנגלית (ככה מדברים עליהם בתעשייה ובקבוצה), עם הסבר בעברית. מחירים ומסלולים חינמיים נבדקו נכון לתאריך שבראש המסמך, והם משתנים, אז תמיד תבדקו בקישור הרשמי לפני שמחליטים.</p>
+</section>
+<section class="level2">
+<h2 id="s2">מילון מונחים בסיסי</h2>
+<p>כל מוצר דיגיטלי בנוי מאותן חתיכות. אם מבינים אותן, מבינים <bdi dir="ltr">80%</bdi> ממה שה-<bdi dir="ltr">AI</bdi> עושה.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr class="header">
+<th>מונח</th>
+<th>מה זה בעברית פשוטה</th>
+<th>דוגמה</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><bdi dir="ltr">Frontend</bdi></td>
+<td>מה שהמשתמש רואה ולוחץ עליו. רץ בדפדפן או בטלפון של המשתמש, ולכן <strong>כל מה שיש בו גלוי לכל אחד</strong></td>
+<td>כפתורים, טפסים, עיצוב</td>
+</tr>
+<tr class="even">
+<td><bdi dir="ltr">Backend</bdi></td>
+<td>הצד שרץ על שרת שלכם. שם יושבת הלוגיקה, הסודות והגישה למסד הנתונים</td>
+<td>בדיקה אם משתמש שילם</td>
+</tr>
+<tr class="odd">
+<td><bdi dir="ltr">Database</bdi> (מסד נתונים)</td>
+<td>המקום שבו הנתונים נשמרים לאורך זמן</td>
+<td>משתמשים, הזמנות, הודעות</td>
+</tr>
+<tr class="even">
+<td><bdi dir="ltr">API</bdi></td>
+<td>"שפה מוסכמת" שבה תוכנה אחת מבקשת משהו מתוכנה אחרת</td>
+<td>האתר שלכם מבקש מ-<bdi dir="ltr">Stripe</bdi> לחייב כרטיס</td>
+</tr>
+<tr class="odd">
+<td><bdi dir="ltr">Endpoint</bdi></td>
+<td>כתובת ספציפית ב-<bdi dir="ltr">API</bdi> שעושה פעולה אחת</td>
+<td><code>/api/orders</code></td>
+</tr>
+<tr class="even">
+<td><bdi dir="ltr">JSON</bdi></td>
+<td>פורמט טקסט סטנדרטי להעברת נתונים בין מערכות</td>
+<td><code>{"name": "דנה"}</code></td>
+</tr>
+<tr class="odd">
+<td><bdi dir="ltr">Server / Serverless</bdi></td>
+<td>שרת = מחשב שרץ כל הזמן. <bdi dir="ltr">Serverless</bdi> = קוד שרץ רק כשמישהו קורא לו, ואתם לא מנהלים מחשב</td>
+<td><bdi dir="ltr">Vercel Functions, Cloudflare Workers</bdi></td>
+</tr>
+<tr class="even">
+<td><bdi dir="ltr">Repository (Repo)</bdi></td>
+<td>התיקייה של הפרויקט, כולל כל ההיסטוריה שלו, בדרך כלל ב-<bdi dir="ltr">GitHub</bdi></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><bdi dir="ltr">Environment variables (env vars)</bdi></td>
+<td>הגדרות וסודות שנשמרים <strong>מחוץ לקוד</strong>, בקובץ <code>.env</code> או בהגדרות של שירות האירוח</td>
+<td>מפתח <bdi dir="ltr">API</bdi>, כתובת מסד נתונים</td>
+</tr>
+<tr class="even">
+<td><bdi dir="ltr">API key / Token</bdi></td>
+<td>סיסמה שתוכנה משתמשת בה כדי להזדהות. מי שמחזיק אותה יכול לפעול בשמכם</td>
+<td><code>sk_live_...</code> של <bdi dir="ltr">Stripe</bdi></td>
+</tr>
+<tr class="odd">
+<td><bdi dir="ltr">Build</bdi></td>
+<td>הפיכת הקוד שכתבתם לגרסה מוכנה להרצה</td>
+<td><code>npm run build</code></td>
+</tr>
+<tr class="even">
+<td><bdi dir="ltr">Deploy</bdi></td>
+<td>העלאת ה-<bdi dir="ltr">build</bdi> לאוויר, כך שאנשים יכולים להשתמש בו</td>
+<td><bdi dir="ltr">push</bdi> ל-<bdi dir="ltr">GitHub</bdi> ו-<bdi dir="ltr">Netlify</bdi> מעלה לבד</td>
+</tr>
+<tr class="odd">
+<td><bdi dir="ltr">Production / Staging / Local</bdi></td>
+<td>הסביבה האמיתית / סביבת בדיקות שנראית כמו האמיתית / המחשב שלכם</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><bdi dir="ltr">Framework</bdi></td>
+<td>שלד מוכן שחוסך לכתוב הכול מאפס</td>
+<td><bdi dir="ltr">Next.js, React, Django</bdi></td>
+</tr>
+<tr class="odd">
+<td><bdi dir="ltr">Library / Package</bdi></td>
+<td>חתיכת קוד מוכנה שמישהו אחר כתב ואתם מוסיפים לפרויקט</td>
+<td>נמצאות ב-<bdi dir="ltr">npm</bdi> או ב-<bdi dir="ltr">PyPI</bdi></td>
+</tr>
+<tr class="even">
+<td><bdi dir="ltr">Dependency</bdi></td>
+<td>חבילה שהפרויקט שלכם תלוי בה. כל אחת היא גם סיכון אבטחה פוטנציאלי</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><bdi dir="ltr">CLI / Terminal</bdi></td>
+<td>עבודה עם המחשב דרך פקודות טקסט במקום עכבר</td>
+<td><code>git push</code>, <code>npm install</code></td>
+</tr>
+<tr class="even">
+<td><bdi dir="ltr">SSH</bdi></td>
+<td>חיבור מוצפן לשרת מרוחק דרך הטרמינל</td>
+<td><code>ssh user@server</code></td>
+</tr>
+<tr class="odd">
+<td><bdi dir="ltr">Auth (Authentication)</bdi></td>
+<td>זיהוי: מי אתה?</td>
+<td>התחברות עם <bdi dir="ltr">Google</bdi></td>
+</tr>
+<tr class="even">
+<td><bdi dir="ltr">Authorization</bdi></td>
+<td>הרשאות: מה מותר לך לעשות?</td>
+<td>רק מנהל יכול למחוק</td>
+</tr>
+<tr class="odd">
+<td><bdi dir="ltr">Webhook</bdi></td>
+<td>שירות חיצוני "מתקשר" לשרת שלכם כשמשהו קורה</td>
+<td><bdi dir="ltr">Stripe</bdi> מודיע שתשלום עבר</td>
+</tr>
+<tr class="even">
+<td><bdi dir="ltr">CDN</bdi></td>
+<td>רשת שרתים בכל העולם ששומרת עותקים של האתר קרוב למשתמש, כדי שייטען מהר</td>
+<td><bdi dir="ltr">Cloudflare</bdi></td>
+</tr>
+<tr class="odd">
+<td><bdi dir="ltr">Cron job</bdi></td>
+<td>משימה שרצה אוטומטית לפי לוח זמנים</td>
+<td>שליחת דוח כל בוקר ב-<bdi dir="ltr">8</bdi></td>
+</tr>
+<tr class="even">
+<td><bdi dir="ltr">Bug / Debug / Logs</bdi></td>
+<td>תקלה / תהליך מציאת התקלה / היומן שבו השרת רושם מה קרה</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>טיפ: כשה-<bdi dir="ltr">AI</bdi> זורק מונח שאתם לא מכירים, תעצרו ותשאלו אותו "תסביר לי את זה כאילו אני בן <bdi dir="ltr">10</bdi>". זה לא מביך, זה חוסך שבועות.</p>
+</section>
+<section class="level2">
+<h2 id="s3">איך האינטרנט עובד: <bdi dir="ltr">HTTP, HTTPS</bdi>, דומיין ו-<bdi dir="ltr">DNS</bdi></h2>
+<p>כשמישהו מקליד את הכתובת של האתר שלכם, קורים ארבעה דברים לפי הסדר:</p>
+<ol type="1">
+<li><strong>הדומיין</strong> (למשל <code>mysite.co.il</code>) הוא רק שם. קונים אותו אצל רשם דומיינים (<bdi dir="ltr">Registrar</bdi>) כמו <bdi dir="ltr">Cloudflare, Namecheap</bdi> או <bdi dir="ltr">Porkbun</bdi>, ודומיין ‎.<bdi dir="ltr">co.il</bdi> אצל רשם מוסמך של <a href="https://www.isoc.org.il/" rel="noopener" target="_blank">איגוד האינטרנט הישראלי</a>.</li>
+<li><strong><bdi dir="ltr">DNS</bdi></strong> הוא "ספר הטלפונים" של האינטרנט. הוא מתרגם את השם לכתובת <bdi dir="ltr">IP</bdi> של השרת שמחזיק את האתר. רשומת <code>A</code> מצביעה על <bdi dir="ltr">IP</bdi>, רשומת <code>CNAME</code> מצביעה על שם אחר (למשל <code>mysite.netlify.app</code>), ורשומת <code>TXT</code> משמשת לאימות בעלות.</li>
+<li><strong><bdi dir="ltr">Hosting</bdi></strong> (אירוח) הוא השרת או השירות שמחזיק את הקבצים והקוד ומחזיר אותם לדפדפן. דומיין ואירוח הם שני דברים נפרדים, ואפשר לקנות אותם בשני מקומות שונים.</li>
+<li><strong>הדפדפן והשרת מדברים ב-<bdi dir="ltr">HTTP</bdi> או ב-<bdi dir="ltr">HTTPS</bdi>.</strong></li>
+</ol>
+<section class="level3">
+<h3 id="s4"><bdi dir="ltr">HTTP</bdi> מול <bdi dir="ltr">HTTPS</bdi></h3>
+<p><strong><bdi dir="ltr">HTTP</bdi></strong> הוא הפרוטוקול שבו הדפדפן מבקש דף והשרת מחזיר אותו. הבעיה: הכול עובר כטקסט גלוי. כל מי שיושב באמצע (ה-<bdi dir="ltr">Wi-Fi</bdi> בבית קפה, ספק, נתב פרוץ) יכול לקרוא ואפילו לשנות את מה שעובר, כולל סיסמאות וטפסים.</p>
+<p><strong><bdi dir="ltr">HTTPS</bdi></strong> הוא אותו <bdi dir="ltr">HTTP</bdi>, אבל מוצפן עם <bdi dir="ltr">TLS</bdi> (מה שנקרא לפעמים בטעות <bdi dir="ltr">SSL</bdi>). הוא נותן שלושה דברים: הצפנה (אף אחד לא קורא), שלמות (אף אחד לא משנה בדרך), וזיהוי (התעודה מוכיחה שאתם מדברים עם האתר האמיתי).</p>
+<p>למה זה לא אופציונלי בכלל:</p>
+<ul>
+<li>דפדפנים מסמנים אתרי <bdi dir="ltr">HTTP</bdi> כ"לא מאובטח", וזה מבריח גולשים.</li>
+<li>הרבה יכולות דפדפן (מצלמה, מיקום, <bdi dir="ltr">Service Workers</bdi>, התקנת <bdi dir="ltr">PWA</bdi>, <code>crypto.subtle</code>) עובדות רק ב-<bdi dir="ltr">HTTPS</bdi>.</li>
+<li>תעודה עולה <bdi dir="ltr">0</bdi> ש"ח: <a href="https://letsencrypt.org/" rel="noopener" target="_blank"><bdi dir="ltr">Let's Encrypt</bdi></a> נותנת תעודות חינם, ו-<bdi dir="ltr">Vercel, Netlify</bdi> ו-<bdi dir="ltr">Cloudflare</bdi> מפעילים <bdi dir="ltr">HTTPS</bdi> אוטומטית.</li>
+<li>הפעילו הפניה אוטומטית מ-<bdi dir="ltr">HTTP</bdi> ל-<bdi dir="ltr">HTTPS</bdi>, ושקלו <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Strict-Transport-Security" rel="noopener" target="_blank"><bdi dir="ltr">HSTS</bdi></a>, כותרת שאומרת לדפדפן לעולם לא לחזור ל-<bdi dir="ltr">HTTP</bdi>.</li>
+</ul>
+</section>
+<section class="level3">
+<h3 id="s5">קודי סטטוס שכדאי להכיר</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr class="header">
+<th>קוד</th>
+<th>משמעות</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><bdi dir="ltr">200</bdi></td>
+<td>הכול תקין</td>
+</tr>
+<tr class="even">
+<td><bdi dir="ltr">301 / 302</bdi></td>
+<td>הפניה לכתובת אחרת (קבועה / זמנית)</td>
+</tr>
+<tr class="odd">
+<td><bdi dir="ltr">400</bdi></td>
+<td>הבקשה שגויה</td>
+</tr>
+<tr class="even">
+<td><bdi dir="ltr">401</bdi></td>
+<td>לא מזוהה, צריך להתחבר</td>
+</tr>
+<tr class="odd">
+<td><bdi dir="ltr">403</bdi></td>
+<td>מזוהה, אבל אין הרשאה</td>
+</tr>
+<tr class="even">
+<td><bdi dir="ltr">404</bdi></td>
+<td>לא נמצא</td>
+</tr>
+<tr class="odd">
+<td><bdi dir="ltr">429</bdi></td>
+<td>יותר מדי בקשות (<bdi dir="ltr">Rate limit</bdi>)</td>
+</tr>
+<tr class="even">
+<td><bdi dir="ltr">500</bdi></td>
+<td>השרת שלכם נפל. לכו ללוגים</td>
+</tr>
+<tr class="odd">
+<td><bdi dir="ltr">502 / 503 / 504</bdi></td>
+<td>השרת לא זמין או לא ענה בזמן</td>
+</tr>
+</tbody>
+</table></div>
+<p>שיטות בקשה (<bdi dir="ltr">Methods</bdi>): <code>GET</code> קורא נתונים, <code>POST</code> יוצר, <code>PUT</code> / <code>PATCH</code> מעדכן, <code>DELETE</code> מוחק. בקשת <code>GET</code> לעולם לא צריכה לשנות נתונים.</p>
+<p>להעמקה: <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview" rel="noopener" target="_blank">סקירת <bdi dir="ltr">HTTP</bdi> ב-<bdi dir="ltr">MDN</bdi></a>, המקור הכי אמין לכל מה שקשור לדפדפן.</p>
+</section>
+</section>
+<section class="level2">
+<h2 id="s6">איזו שפת תכנות מתאימה למה</h2>
+<p>אין "השפה הכי טובה". יש שפה שמתאימה למה שאתם בונים, וחשוב לא פחות: שפה שה-<bdi dir="ltr">AI</bdi> כותב בה טוב ושיש לה הרבה תיעוד ודוגמאות. בפועל, ל-<bdi dir="ltr">90%</bdi> מהפרויקטים של וייב קודרים מספיקות <bdi dir="ltr">TypeScript</bdi> ו-<bdi dir="ltr">SQL</bdi>.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr class="header">
+<th>שפה</th>
+<th>טובה ל...</th>
+<th>למה</th>
+<th>פחות מתאימה ל...</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://www.typescriptlang.org/" rel="noopener" target="_blank"><bdi dir="ltr">TypeScript</bdi></a> / <bdi dir="ltr">JavaScript</bdi></td>
+<td>אתרים, אפליקציות ווב, <bdi dir="ltr">backend</bdi> קליל</td>
+<td>זו השפה היחידה שרצה בדפדפן. <bdi dir="ltr">TypeScript</bdi> מוסיפה בדיקת טיפוסים, שתופסת הרבה טעויות של ה-<bdi dir="ltr">AI</bdi> לפני שהן מגיעות למשתמש</td>
+<td>חישובים כבדים, <bdi dir="ltr">AI</bdi> ו-<bdi dir="ltr">data</bdi></td>
+</tr>
+<tr class="even">
+<td><a href="https://www.python.org/" rel="noopener" target="_blank"><bdi dir="ltr">Python</bdi></a></td>
+<td><bdi dir="ltr">AI</bdi>, אוטומציות, סקריפטים, ניתוח נתונים, <bdi dir="ltr">backend</bdi></td>
+<td>הכי קלה לקריאה, וכל ספריות ה-<bdi dir="ltr">AI</bdi> והדאטה כתובות בה</td>
+<td>ממשק בדפדפן</td>
+</tr>
+<tr class="odd">
+<td><a href="https://developer.apple.com/swift/" rel="noopener" target="_blank"><bdi dir="ltr">Swift</bdi></a></td>
+<td>אפליקציות <bdi dir="ltr">iPhone, iPad</bdi> ו-<bdi dir="ltr">Mac</bdi></td>
+<td>השפה הרשמית של אפל, גישה מלאה לכל יכולות המכשיר</td>
+<td>אנדרואיד ווב</td>
+</tr>
+<tr class="even">
+<td><a href="https://kotlinlang.org/" rel="noopener" target="_blank"><bdi dir="ltr">Kotlin</bdi></a></td>
+<td>אפליקציות אנדרואיד</td>
+<td>השפה הרשמית של גוגל לאנדרואיד</td>
+<td><bdi dir="ltr">iOS</bdi></td>
+</tr>
+<tr class="odd">
+<td><a href="https://go.dev/" rel="noopener" target="_blank"><bdi dir="ltr">Go</bdi></a></td>
+<td>שרתים ו-<bdi dir="ltr">API</bdi> מהירים, כלי <bdi dir="ltr">CLI</bdi></td>
+<td>קובץ הרצה אחד, מהיר, פשוט להעלאה לשרת</td>
+<td>ממשקים גרפיים</td>
+</tr>
+<tr class="even">
+<td><a href="https://www.rust-lang.org/" rel="noopener" target="_blank"><bdi dir="ltr">Rust</bdi></a></td>
+<td>תוכנות שצריכות ביצועים ואבטחה, אפליקציות דסקטופ (עם <bdi dir="ltr">Tauri</bdi>)</td>
+<td>מהירה כמו <bdi dir="ltr">C</bdi> בלי רוב באגי הזיכרון</td>
+<td>מתחילים: עקומת למידה תלולה, וקשה לתקן כשה-<bdi dir="ltr">AI</bdi> טועה</td>
+</tr>
+<tr class="odd">
+<td><bdi dir="ltr">C</bdi>#</td>
+<td>משחקים ב-<bdi dir="ltr">Unity</bdi>, תוכנות <bdi dir="ltr">Windows</bdi>, מערכות ארגוניות</td>
+<td>אקוסיסטם של מיקרוסופט</td>
+<td>אתרים קטנים</td>
+</tr>
+<tr class="even">
+<td><bdi dir="ltr">PHP</bdi></td>
+<td>אתרי <bdi dir="ltr">WordPress</bdi></td>
+<td>רוב אתרי התדמית בעולם עדיין רצים על <bdi dir="ltr">WordPress</bdi></td>
+<td>פרויקט חדש מאפס</td>
+</tr>
+<tr class="odd">
+<td><bdi dir="ltr">SQL</bdi></td>
+<td>שאילתות על מסדי נתונים</td>
+<td>זו לא שפה "של פרויקט", זו שפה שכל פרויקט עם נתונים צריך</td>
+<td>כל דבר שהוא לא נתונים</td>
+</tr>
+</tbody>
+</table></div>
+<section class="level3">
+<h3 id="s7"><bdi dir="ltr">HTML</bdi> ו-<bdi dir="ltr">CSS</bdi></h3>
+<p>הן לא שפות תכנות, אבל כל אתר בנוי מהן. <bdi dir="ltr">HTML</bdi> זה המבנה (כותרת, כפתור, טופס), <bdi dir="ltr">CSS</bdi> זה העיצוב (צבע, גודל, מיקום). <a href="https://tailwindcss.com/" rel="noopener" target="_blank"><bdi dir="ltr">Tailwind</bdi></a> היא דרך פופולרית לכתוב <bdi dir="ltr">CSS</bdi>, וה-<bdi dir="ltr">AI</bdi> מאוד טוב בה.</p>
+</section>
+<section class="level3">
+<h3 id="s8"><bdi dir="ltr">Frameworks</bdi> שכדאי להכיר בשם</h3>
+<ul>
+<li><strong><a href="https://react.dev/" rel="noopener" target="_blank"><bdi dir="ltr">React</bdi></a></strong>: ספרייה לבניית ממשקים. רוב כלי ה-<bdi dir="ltr">AI</bdi> בונים בה כברירת מחדל.</li>
+<li><strong><a href="https://nextjs.org/" rel="noopener" target="_blank"><bdi dir="ltr">Next.js</bdi></a></strong>: <bdi dir="ltr">React</bdi> עם שרת מובנה, ניתוב ו-<bdi dir="ltr">SEO</bdi> טוב. מתאים לאתרים ולמוצרי <bdi dir="ltr">SaaS</bdi>.</li>
+<li><strong><a href="https://vite.dev/" rel="noopener" target="_blank"><bdi dir="ltr">Vite</bdi></a></strong>: כלי <bdi dir="ltr">build</bdi> מהיר לאפליקציות <bdi dir="ltr">React</bdi> או <bdi dir="ltr">Vue</bdi> שרצות כולן בדפדפן.</li>
+<li><strong><a href="https://astro.build/" rel="noopener" target="_blank"><bdi dir="ltr">Astro</bdi></a></strong>: לאתרי תוכן, בלוגים ודפי נחיתה. מהיר מאוד כי שולח מעט <bdi dir="ltr">JavaScript</bdi>.</li>
+<li><strong><a href="https://fastapi.tiangolo.com/" rel="noopener" target="_blank"><bdi dir="ltr">FastAPI</bdi></a></strong> / <strong><a href="https://www.djangoproject.com/" rel="noopener" target="_blank"><bdi dir="ltr">Django</bdi></a></strong>: <bdi dir="ltr">backend</bdi> ב-<bdi dir="ltr">Python. FastAPI</bdi> ל-<bdi dir="ltr">API</bdi> נקי, <bdi dir="ltr">Django</bdi> כשצריך גם פאנל ניהול מובנה.</li>
+</ul>
+<p>כלל אצבע: אם אתם לא בטוחים, תתחילו עם <bdi dir="ltr">TypeScript, React</bdi> ו-<bdi dir="ltr">Next.js</bdi> או <bdi dir="ltr">Vite</bdi>. זה השילוב שהכי הרבה אנשים משתמשים בו, ולכן ה-<bdi dir="ltr">AI</bdi> הכי מנוסה בו ויש הכי הרבה תשובות כשנתקעים.</p>
+</section>
+</section>
+<section class="level2">
+<h2 id="s9">איפה לארח אתר: <bdi dir="ltr">Vercel, Netlify, Cloudflare</bdi> ועוד</h2>
+<p>לאתר רגיל או אפליקציית ווב, שלושת הגדולים (<bdi dir="ltr">Vercel, Netlify, Cloudflare</bdi>) עושים את אותו דבר בסיסי: מחברים את ה-<bdi dir="ltr">repo</bdi> ב-<bdi dir="ltr">GitHub</bdi>, וכל <bdi dir="ltr">push</bdi> עולה לאוויר אוטומטית עם <bdi dir="ltr">HTTPS</bdi>. ההבדל הוא במה כל אחד חזק ובאיך שהמחיר גדל.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr class="header">
+<th>שירות</th>
+<th>הכי מתאים ל...</th>
+<th>חינם (נכון לדצמבר <bdi dir="ltr">2026</bdi>)</th>
+<th>בתשלום</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://vercel.com/pricing" rel="noopener" target="_blank"><bdi dir="ltr">Vercel</bdi></a></td>
+<td>אתרי <bdi dir="ltr">Next.js</bdi> (<bdi dir="ltr">Vercel</bdi> היא החברה שמפתחת את <bdi dir="ltr">Next.js</bdi>)</td>
+<td><bdi dir="ltr">Hobby: 100GB</bdi> תעבורה ומיליון קריאות לפונקציות בחודש. נועד לפרויקטים אישיים</td>
+<td><bdi dir="ltr">Pro</bdi> מ-$<bdi dir="ltr">20</bdi> לחודש</td>
+</tr>
+<tr class="even">
+<td><a href="https://www.netlify.com/pricing/" rel="noopener" target="_blank"><bdi dir="ltr">Netlify</bdi></a></td>
+<td>אתרים סטטיים, <bdi dir="ltr">Astro</bdi>, דפי נחיתה, טפסים מובנים</td>
+<td><bdi dir="ltr">300</bdi> קרדיטים בחודש עם תקרה קשיחה, בלי חיוב הפתעה. כל <bdi dir="ltr">deploy</bdi> לפרודקשן עולה <bdi dir="ltr">15</bdi> קרדיטים</td>
+<td><bdi dir="ltr">Personal</bdi> ו-<bdi dir="ltr">Pro</bdi> לפי קרדיטים</td>
+</tr>
+<tr class="odd">
+<td><a href="https://developers.cloudflare.com/workers/platform/pricing/" rel="noopener" target="_blank"><bdi dir="ltr">Cloudflare Workers</bdi></a></td>
+<td>אתרים סטטיים בכמות תעבורה גדולה, <bdi dir="ltr">API</bdi> קל, אתרים שצריכים להיות מהירים בכל העולם</td>
+<td>בקשות לקבצים סטטיים: חינם וללא הגבלה. קוד (<bdi dir="ltr">Workers</bdi>): <bdi dir="ltr">100,000</bdi> בקשות ביום</td>
+<td>מ-$<bdi dir="ltr">5</bdi> לחודש, בלי חיוב על תעבורה</td>
+</tr>
+<tr class="even">
+<td><a href="https://pages.github.com/" rel="noopener" target="_blank"><bdi dir="ltr">GitHub Pages</bdi></a></td>
+<td>אתר סטטי פשוט, תיעוד, תיק עבודות</td>
+<td>חינם</td>
+<td>אין צורך</td>
+</tr>
+</tbody>
+</table></div>
+<section class="level3">
+<h3 id="s10">איך לבחור בפועל</h3>
+<ul>
+<li><strong>בניתם ב-<bdi dir="ltr">Next.js</bdi>?</strong> <bdi dir="ltr">Vercel</bdi> הכי חלק, כי כל פיצ'ר של <bdi dir="ltr">Next.js</bdi> עובד שם ביום הראשון. חשוב לדעת: מעבר למכסה החינמית, החשבונית על תעבורה ופונקציות יכולה לטפס מהר.</li>
+<li><strong>אתר תוכן, דף נחיתה, בלוג?</strong> <bdi dir="ltr">Netlify</bdi> או <bdi dir="ltr">Cloudflare</bdi>. ב-<bdi dir="ltr">Netlify</bdi> יש טפסים מובנים ותצוגה מקדימה לכל שינוי. היתרון של התקרה הקשיחה בחינמי: אם אתר מקבל פתאום הרבה תנועה, הוא נעצר ולא שולח לכם חשבון.</li>
+<li><strong>אכפת לכם מעלות כשמגיעים להרבה תנועה?</strong> <bdi dir="ltr">Cloudflare</bdi>. קבצים סטטיים חינם ללא הגבלה, ואין חיוב על תעבורה גם בתוכנית בתשלום. החיסרון: הסביבה של <bdi dir="ltr">Workers</bdi> היא לא <bdi dir="ltr">Node.js</bdi> מלא, וחלק מהספריות לא רצות בה.</li>
+<li><strong>הדומיין והגנה מפני התקפות (<bdi dir="ltr">DDoS</bdi>):</strong> גם אם האתר על <bdi dir="ltr">Vercel</bdi> או <bdi dir="ltr">Netlify</bdi>, כדאי לנהל את ה-<bdi dir="ltr">DNS</bdi> ב-<a href="https://www.cloudflare.com/" rel="noopener" target="_blank"><bdi dir="ltr">Cloudflare</bdi></a>. זה חינם, מהיר, ונותן שכבת הגנה.</li>
+</ul>
+</section>
+<section class="level3">
+<h3 id="s11">כשצריך שרת שרץ כל הזמן</h3>
+<p><bdi dir="ltr">Vercel, Netlify</bdi> ו-<bdi dir="ltr">Cloudflare</bdi> בנויים ל"פונקציות" קצרות. אם יש לכם בוט טלגרם, תהליך שרץ ברקע, <bdi dir="ltr">WebSocket</bdi> פתוח או משימה שלוקחת כמה דקות, צריך שרת אמיתי:</p>
+<ul>
+<li><strong><a href="https://render.com/" rel="noopener" target="_blank"><bdi dir="ltr">Render</bdi></a></strong>, <strong><a href="https://railway.com/" rel="noopener" target="_blank"><bdi dir="ltr">Railway</bdi></a></strong>, <strong><a href="https://fly.io/" rel="noopener" target="_blank"><bdi dir="ltr">Fly.io</bdi></a></strong>: מעלים קוד והם מריצים אותו כשרת, בלי לנהל מערכת הפעלה.</li>
+<li><strong><bdi dir="ltr">VPS</bdi></strong> (שרת וירטואלי) אצל <a href="https://www.hetzner.com/" rel="noopener" target="_blank"><bdi dir="ltr">Hetzner</bdi></a> או <a href="https://www.digitalocean.com/" rel="noopener" target="_blank"><bdi dir="ltr">DigitalOcean</bdi></a>: הכי זול וגמיש, אבל אתם אחראים על עדכונים, אבטחה וגיבויים. מתאים רק למי שמוכן ללמוד לעבוד בטרמינל וב-<bdi dir="ltr">SSH</bdi>.</li>
+</ul>
+<p>מחירים משתנים לעיתים קרובות. לפני שמתחייבים, בדקו את דף המחירים הרשמי (הקישורים בטבלה).</p>
+</section>
+</section>
+<section class="level2">
+<h2 id="s12"><bdi dir="ltr">Backend</bdi> ומסד נתונים: <bdi dir="ltr">Supabase, Firebase, Neon</bdi></h2>
+<p>רוב הווייב קודרים לא צריכים לבנות <bdi dir="ltr">backend</bdi> מאפס. שירותי "<bdi dir="ltr">Backend as a Service</bdi>" נותנים מסד נתונים, התחברות משתמשים ואחסון קבצים מוכנים.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr class="header">
+<th>שירות</th>
+<th>מה זה</th>
+<th>חינם</th>
+<th>מתי לבחור</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://supabase.com/pricing" rel="noopener" target="_blank"><bdi dir="ltr">Supabase</bdi></a></td>
+<td><bdi dir="ltr">PostgreSQL</bdi> + התחברות + אחסון קבצים + פונקציות</td>
+<td><bdi dir="ltr">2</bdi> פרויקטים, <bdi dir="ltr">500MB</bdi> מסד נתונים, <bdi dir="ltr">50,000</bdi> משתמשים פעילים בחודש, <bdi dir="ltr">1GB</bdi> קבצים. <bdi dir="ltr">Pro: $25</bdi> לחודש</td>
+<td>ברירת המחדל הטובה לרוב הפרויקטים. <bdi dir="ltr">SQL</bdi> אמיתי, קוד פתוח, ואפשר לעבור ממנו בלי לאבד נתונים</td>
+</tr>
+<tr class="even">
+<td><a href="https://firebase.google.com/pricing" rel="noopener" target="_blank"><bdi dir="ltr">Firebase</bdi></a></td>
+<td>פלטפורמה של גוגל: מסד נתונים <bdi dir="ltr">NoSQL</bdi>, התחברות, התראות <bdi dir="ltr">Push</bdi></td>
+<td>תוכנית <bdi dir="ltr">Spark</bdi> חינמית, ראו בקישור</td>
+<td>אפליקציות מובייל עם סנכרון בזמן אמת והתראות. פחות מתאים כשיש הרבה קשרים בין נתונים</td>
+</tr>
+<tr class="odd">
+<td><a href="https://neon.com/pricing" rel="noopener" target="_blank"><bdi dir="ltr">Neon</bdi></a></td>
+<td><bdi dir="ltr">PostgreSQL</bdi> בלבד, שנכבה כשלא משתמשים בו</td>
+<td>עד <bdi dir="ltr">100</bdi> פרויקטים, <bdi dir="ltr">1GB</bdi> לפרויקט, <bdi dir="ltr">100</bdi> שעות מחשוב לפרויקט בחודש</td>
+<td>כשצריך רק מסד נתונים, והרבה פרויקטים קטנים במקביל</td>
+</tr>
+</tbody>
+</table></div>
+<p>שני דברים שחובה לדעת על <bdi dir="ltr">Supabase</bdi>:</p>
+<ul>
+<li><strong>פרויקט חינמי נעצר אחרי <bdi dir="ltr">7</bdi> ימים בלי פעילות</strong> (<a href="https://supabase.com/docs/guides/platform/free-project-pausing" rel="noopener" target="_blank">מקור</a>). מקבלים מייל אזהרה, ואפשר להפעיל מחדש, אבל למוצר שמשתמשים אמיתיים סומכים עליו, זה אומר תוכנית בתשלום.</li>
+<li><strong>המפתח הציבורי (<bdi dir="ltr">anon / publishable key</bdi>) גלוי לכל אחד, וזה בסדר.</strong> מה שמגן על הנתונים הוא <a href="https://supabase.com/docs/guides/database/postgres/row-level-security" rel="noopener" target="_blank"><bdi dir="ltr">Row Level Security (RLS)</bdi></a>: כללים שקובעים מי רואה אילו שורות. טבלה בלי <bdi dir="ltr">RLS</bdi> = כל אחד בעולם יכול לקרוא ולמחוק את כל הנתונים. זו אחת הדליפות הנפוצות ביותר באפליקציות שנבנו עם <bdi dir="ltr">AI</bdi>. המפתח <code>service_role</code> (או <bdi dir="ltr">secret key</bdi>), לעומת זאת, עוקף את כל הכללים ואסור שיהיה בקוד ה-<bdi dir="ltr">frontend</bdi> אף פעם.</li>
+</ul>
+<section class="level3">
+<h3 id="s13"><bdi dir="ltr">SQL</bdi> מול <bdi dir="ltr">NoSQL</bdi>, בקצרה</h3>
+<ul>
+<li><strong><bdi dir="ltr">SQL</bdi></strong> (<bdi dir="ltr">PostgreSQL, MySQL</bdi>): טבלאות עם עמודות קבועות וקשרים ביניהן (משתמש ← הזמנות ← מוצרים). מתאים לרוב המוצרים העסקיים. ברירת מחדל: <bdi dir="ltr">PostgreSQL</bdi>.</li>
+<li><strong><bdi dir="ltr">NoSQL</bdi></strong> (<bdi dir="ltr">Firestore, MongoDB</bdi>): מסמכים גמישים בלי מבנה קבוע. נוח להתחלה, קשה יותר כשהנתונים מתחילים להתקשר אחד לשני.</li>
+<li><strong><bdi dir="ltr">SQLite</bdi></strong>: מסד נתונים שהוא קובץ אחד. מעולה לאפליקציות ששומרות נתונים מקומית על המכשיר, בלי שרת בכלל.</li>
+</ul>
+<p>וגיבוי: בדקו שיש גיבוי אוטומטי ושאתם יודעים לשחזר ממנו. גיבוי שמעולם לא נבדק הוא לא גיבוי.</p>
+</section>
+</section>
+<section class="level2">
+<h2 id="s14">אפליקציות: <bdi dir="ltr">Native, React Native, Flutter</bdi> או <bdi dir="ltr">PWA</bdi></h2>
+<p>השאלה הראשונה היא לא "במה לבנות", אלא "האם בכלל צריך אפליקציה". אתר טוב שעובד בטלפון מספיק להרבה מוצרים, וחוסך אישורי חנות, עמלות ועדכוני גרסה.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr class="header">
+<th>גישה</th>
+<th>מה זה</th>
+<th>יתרונות</th>
+<th>חסרונות</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong><bdi dir="ltr">Native</bdi></strong></td>
+<td>אפליקציה נפרדת לכל מערכת: <a href="https://developer.apple.com/xcode/swiftui/" rel="noopener" target="_blank"><bdi dir="ltr">Swift / SwiftUI</bdi></a> ל-<bdi dir="ltr">iOS</bdi>, <a href="https://developer.android.com/compose" rel="noopener" target="_blank"><bdi dir="ltr">Kotlin / Jetpack Compose</bdi></a> לאנדרואיד</td>
+<td>הכי מהירה וחלקה, נראית בדיוק כמו שהמשתמש מצפה, גישה מלאה למצלמה, <bdi dir="ltr">Bluetooth, Widgets, Apple Watch</bdi>. תכונות חדשות של המערכת זמינות מיד</td>
+<td>שני קודים נפרדים לתחזק. ל-<bdi dir="ltr">iOS</bdi> חובה <bdi dir="ltr">Mac</bdi> עם <bdi dir="ltr">Xcode</bdi></td>
+</tr>
+<tr class="even">
+<td><strong><a href="https://reactnative.dev/" rel="noopener" target="_blank"><bdi dir="ltr">React Native</bdi></a></strong></td>
+<td>קוד <bdi dir="ltr">JavaScript</bdi> אחד שמייצר רכיבים אמיתיים בשתי המערכות. בדרך כלל עם <a href="https://expo.dev/" rel="noopener" target="_blank"><bdi dir="ltr">Expo</bdi></a></td>
+<td>קוד אחד לשתי המערכות, מוכר למי שבנה כבר ב-<bdi dir="ltr">React</bdi>, עדכונים מהירים</td>
+<td>עוד שכבה בין הקוד למערכת. כשמשהו נשבר ברמת המכשיר, קשה יותר לדבג. תלות בגרסאות של ספריות צד שלישי</td>
+</tr>
+<tr class="odd">
+<td><strong><a href="https://flutter.dev/" rel="noopener" target="_blank"><bdi dir="ltr">Flutter</bdi></a></strong></td>
+<td>קוד אחד בשפת <bdi dir="ltr">Dart</bdi>, מצייר את כל הממשק בעצמו</td>
+<td>עיצוב זהה לגמרי בכל מכשיר, ביצועים טובים</td>
+<td>שפה שמעט משתמשים בה מחוץ ל-<bdi dir="ltr">Flutter</bdi>. הממשק לא תמיד מרגיש "של אייפון"</td>
+</tr>
+<tr class="even">
+<td><strong><a href="https://web.dev/explore/progressive-web-apps" rel="noopener" target="_blank"><bdi dir="ltr">PWA</bdi></a></strong></td>
+<td>אתר שמתקינים על מסך הבית ונראה כמו אפליקציה</td>
+<td>בלי חנות, בלי אישורים, קוד אחד לכל המכשירים, עדכון מיידי</td>
+<td>גישה מוגבלת למכשיר, במיוחד באייפון. אנשים מחפשים אפליקציות בחנות ולא ימצאו אותה</td>
+</tr>
+</tbody>
+</table></div>
+<section class="level3">
+<h3 id="s15">אז מה לבחור</h3>
+<ul>
+<li><strong>האפליקציה היא המוצר, וחשוב שתרגיש מעולה</strong> (שימוש יומיומי, מצלמה, התראות, עבודה בלי אינטרנט): <bdi dir="ltr">Native</bdi>. היום כלי <bdi dir="ltr">AI</bdi> כותבים <bdi dir="ltr">Swift</bdi> ו-<bdi dir="ltr">Kotlin</bdi> טוב מאוד, כך שהיתרון של "קוד אחד" קטן מבעבר.</li>
+<li><strong>כבר יש לכם אתר ב-<bdi dir="ltr">React</bdi> ורוצים גם אפליקציה מהר:</strong> <bdi dir="ltr">React Native</bdi>.</li>
+<li><strong>עיצוב מותאם אישית שצריך להיראות זהה בכל מקום:</strong> <bdi dir="ltr">Flutter</bdi>.</li>
+<li><strong>כלי פנימי, מערכת לעסק קטן, בדיקת רעיון:</strong> <bdi dir="ltr">PWA</bdi> או אתר רספונסיבי.</li>
+</ul>
+</section>
+<section class="level3">
+<h3 id="s16">מה עולה להיכנס לחנויות</h3>
+<ul>
+<li><a href="https://developer.apple.com/programs/" rel="noopener" target="_blank"><bdi dir="ltr">Apple Developer Program</bdi></a>: מנוי שנתי (בדרך כלל $<bdi dir="ltr">99</bdi>). האפליקציה עוברת בדיקה ידנית.</li>
+<li><a href="https://play.google.com/console/" rel="noopener" target="_blank"><bdi dir="ltr">Google Play Console</bdi></a>: תשלום חד פעמי (בדרך כלל $<bdi dir="ltr">25</bdi>). חשבונות אישיים חדשים צריכים לעבור תקופת בדיקה סגורה עם בודקים לפני פרסום.</li>
+<li>שתי החנויות דורשות מדיניות פרטיות עם קישור, ואפשרות למחוק חשבון מתוך האפליקציה אם יש הרשמה. אם יש התחברות, צריך לתת לבודקים משתמש בדיקה שעובד, אחרת האפליקציה תידחה.</li>
+</ul>
+</section>
+</section>
+<section class="level2">
+<h2 id="s17"><bdi dir="ltr">Git</bdi> ו-<bdi dir="ltr">GitHub</bdi>: כפתור ה-<bdi dir="ltr">Undo</bdi> של כל הפרויקט</h2>
+<p><a href="https://git-scm.com/" rel="noopener" target="_blank"><bdi dir="ltr">Git</bdi></a> שומר היסטוריה מלאה של כל שינוי בקוד. <a href="https://github.com/" rel="noopener" target="_blank"><bdi dir="ltr">GitHub</bdi></a> הוא האתר שמחזיק עותק של ההיסטוריה הזו בענן. בלי <bdi dir="ltr">Git</bdi>, כשה-<bdi dir="ltr">AI</bdi> הורס משהו שעבד, אין לאן לחזור. עם <bdi dir="ltr">Git</bdi>, חוזרים בפקודה אחת.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr class="header">
+<th>מונח</th>
+<th>מה זה</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><bdi dir="ltr">Commit</bdi></td>
+<td>נקודת שמירה עם תיאור ("תיקון כפתור התחברות")</td>
+</tr>
+<tr class="even">
+<td><bdi dir="ltr">Push / Pull</bdi></td>
+<td>העלאת נקודות השמירה ל-<bdi dir="ltr">GitHub</bdi> / הורדת שינויים משם</td>
+</tr>
+<tr class="odd">
+<td><bdi dir="ltr">Branch</bdi></td>
+<td>ענף: עותק נפרד של הקוד לניסויים, בלי לגעת בגרסה העובדת</td>
+</tr>
+<tr class="even">
+<td><bdi dir="ltr">main</bdi></td>
+<td>הענף הראשי. ברוב השירותים, מה שנכנס ל-<bdi dir="ltr">main</bdi> עולה לאוויר</td>
+</tr>
+<tr class="odd">
+<td><bdi dir="ltr">Pull Request (PR)</bdi></td>
+<td>בקשה למזג ענף ל-<bdi dir="ltr">main</bdi>, עם אפשרות לראות בדיוק מה השתנה לפני</td>
+</tr>
+<tr class="even">
+<td><code>.gitignore</code></td>
+<td>רשימת קבצים ש-<bdi dir="ltr">Git</bdi> לא שומר. חובה שיהיה בה <code>.env</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>הרגלים שכדאי לאמץ מהיום הראשון:</p>
+<ol type="1">
+<li><bdi dir="ltr">Commit</bdi> אחרי כל שלב שעובד, לפני שמבקשים מה-<bdi dir="ltr">AI</bdi> את השינוי הבא.</li>
+<li>שינוי גדול עושים בענף נפרד ובודקים בתצוגה מקדימה (<bdi dir="ltr">Preview</bdi>), ורק אז ממזגים.</li>
+<li>קוראים את ה-<bdi dir="ltr">diff</bdi> (השינויים) לפני מיזוג, גם אם לא מבינים כל שורה. קובץ שלא ביקשתם לשנות והשתנה? תשאלו למה.</li>
+<li><bdi dir="ltr">Repo</bdi> פרטי (<bdi dir="ltr">Private</bdi>) כברירת מחדל, אלא אם כן הפרויקט קוד פתוח בכוונה.</li>
+</ol>
+<p>להתחלה מהירה: <a href="https://docs.github.com/en/get-started/start-your-journey/hello-world" rel="noopener" target="_blank">המדריך הרשמי של <bdi dir="ltr">GitHub</bdi></a>. מי שלא רוצה פקודות בטרמינל יכול להשתמש ב-<a href="https://desktop.github.com/" rel="noopener" target="_blank"><bdi dir="ltr">GitHub Desktop</bdi></a>.</p>
+</section>
+<section class="level2">
+<h2 id="s18">התחברות משתמשים ותשלומים</h2>
+<p>שני הדברים שהכי אסור לכתוב לבד: מערכת סיסמאות ומערכת תשלומים. תמיד משתמשים בשירות מוכן.</p>
+<section class="level3">
+<h3 id="s19">התחברות (<bdi dir="ltr">Auth</bdi>)</h3>
+<ul>
+<li><strong><a href="https://supabase.com/docs/guides/auth" rel="noopener" target="_blank"><bdi dir="ltr">Supabase Auth</bdi></a></strong>: מגיע בחינם עם <bdi dir="ltr">Supabase</bdi>, מחובר ישירות ל-<bdi dir="ltr">RLS</bdi>. ברירת מחדל טובה אם כבר שם.</li>
+<li><strong><a href="https://clerk.com/" rel="noopener" target="_blank"><bdi dir="ltr">Clerk</bdi></a></strong>: מסכי התחברות מוכנים ויפים, נוח במיוחד עם <bdi dir="ltr">Next.js</bdi>.</li>
+<li><strong><a href="https://firebase.google.com/docs/auth" rel="noopener" target="_blank"><bdi dir="ltr">Firebase Authentication</bdi></a></strong>: נפוץ באפליקציות מובייל.</li>
+</ul>
+<p>כללים: לעולם לא שומרים סיסמה כטקסט רגיל. בודקים הרשאות בשרת, לא רק מסתירים כפתור בממשק. אם אפליקציית <bdi dir="ltr">iOS</bdi> מציעה התחברות עם <bdi dir="ltr">Google</bdi> או פייסבוק, <a href="https://developer.apple.com/app-store/review/guidelines/#login-services" rel="noopener" target="_blank"><bdi dir="ltr">Apple</bdi> דורשת</a> להציע גם אפשרות התחברות ששומרת על פרטיות, כמו <bdi dir="ltr">Sign in with Apple</bdi>.</p>
+</section>
+<section class="level3">
+<h3 id="s20">תשלומים</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr class="header">
+<th>אפשרות</th>
+<th>מה זה</th>
+<th>מתי מתאים</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://stripe.com/global" rel="noopener" target="_blank"><bdi dir="ltr">Stripe</bdi></a></td>
+<td>הסטנדרט העולמי לתשלומים ומנויים, עם התיעוד הכי טוב וה-<bdi dir="ltr">AI</bdi> הכי מכיר אותו</td>
+<td>מוצר שמוכר בעולם. בדקו בדף המדינות שלהם אם העסק שלכם יכול לפתוח חשבון. הרבה ישראלים פועלים דרכה עם חברה רשומה בחו"ל</td>
+</tr>
+<tr class="even">
+<td><bdi dir="ltr">Merchant of Record</bdi>, כמו <a href="https://www.paddle.com/" rel="noopener" target="_blank"><bdi dir="ltr">Paddle</bdi></a></td>
+<td>השירות מוכר בשמו ומטפל במע"מ ומסים בכל העולם, ומעביר לכם את הכסף</td>
+<td>תוכנה ו-<bdi dir="ltr">SaaS</bdi> שנמכרים ללקוחות בחו"ל, כשלא רוצים להתעסק במסים של כל מדינה. עמלה גבוהה יותר</td>
+</tr>
+<tr class="odd">
+<td>סולקים ישראלים (<bdi dir="ltr">Cardcom, Tranzila, Grow</bdi> ועוד)</td>
+<td>סליקת אשראי מקומית, ביט, תשלומים, חשבוניות</td>
+<td>עסק שמוכר בעיקר לישראלים</td>
+</tr>
+</tbody>
+</table></div>
+<p>שימו לב: <bdi dir="ltr">Lemon Squeezy</bdi> כבר לא מקבלת נרשמים חדשים ונסגרת ב-<bdi dir="ltr">31</bdi> במרץ <bdi dir="ltr">2027</bdi> (<a href="https://docs.lemonsqueezy.com/help/getting-started/supported-countries" rel="noopener" target="_blank">מקור</a>), אז אל תבנו עליה.</p>
+<p>שלושה כללי ברזל בתשלומים:</p>
+<ol type="1">
+<li><strong>מספרי כרטיס אשראי לא עוברים בשרת שלכם.</strong> משתמשים בדף התשלום או ברכיב של הסולק. ככה אתם פטורים מרוב דרישות תקן <a href="https://www.pcisecuritystandards.org/" rel="noopener" target="_blank"><bdi dir="ltr">PCI DSS</bdi></a>.</li>
+<li><strong>המחיר נקבע בשרת, לא בדפדפן.</strong> כל מה שנשלח מה-<bdi dir="ltr">frontend</bdi> אפשר לשנות, כולל מחיר של <bdi dir="ltr">0.01</bdi>.</li>
+<li><strong>מאשרים תשלום רק דרך <bdi dir="ltr">webhook</bdi> מאומת.</strong> דף "תודה על הרכישה" הוא לא הוכחה ששולם. בודקים את חתימת ה-<bdi dir="ltr">webhook</bdi> של הסולק לפני שנותנים גישה.</li>
+</ol>
+<p>תמיד מתחילים במצב בדיקה (<bdi dir="ltr">Test mode</bdi>) עם מפתחות בדיקה, ועוברים למפתחות <bdi dir="ltr">live</bdi> רק כשהכול עובד.</p>
+</section>
+</section>
+<section class="level2">
+<h2 id="s21">צ'קליסט אבטחה לכל אתר ואפליקציה</h2>
+<p>זה החלק שהכי חשוב לקרוא עד הסוף. רוב הפריצות לפרויקטים של וייב קודינג לא קורות בגלל האקר גאון, אלא בגלל מפתח שנשכח בקוד או טבלה בלי הגנה. עברו על הרשימה לפני כל עלייה לאוויר. הבסיס של כל זה מופיע ב-<a href="https://owasp.org/www-project-top-ten/" rel="noopener" target="_blank"><bdi dir="ltr">OWASP Top 10</bdi></a>, הרשימה המוכרת של סיכוני האבטחה הנפוצים באתרים.</p>
+<section class="level3">
+<h3 id="s22"><bdi dir="ltr">1</bdi>. סודות ומפתחות (<bdi dir="ltr">Secrets</bdi>)</h3>
+<ul>
+<li><strong>אף פעם לא שמים טוקן, מפתח <bdi dir="ltr">API</bdi> או סיסמה בכתובת (<bdi dir="ltr">URL</bdi>).</strong> כתובת נשמרת בהיסטוריית הדפדפן, בלוגים של השרת ושל ה-<bdi dir="ltr">CDN</bdi>, ונשלחת לאתרים אחרים בכותרת <bdi dir="ltr">Referer</bdi> כשלוחצים על קישור. כתובת כמו <code>https://site.com/api?key=sk_live_...</code> היא מפתח שדלף. סודות עוברים בכותרות (<bdi dir="ltr">Headers</bdi>) או בגוף הבקשה (<bdi dir="ltr">Body</bdi>), אף פעם לא ב-<bdi dir="ltr">query string</bdi>.</li>
+<li><strong>מפתחות סודיים לא נכנסים לקוד ה-<bdi dir="ltr">frontend</bdi>.</strong> כל מה שנשלח לדפדפן, כל אחד יכול לקרוא דרך כלי המפתחים (<bdi dir="ltr">F12</bdi>). מפתח של <bdi dir="ltr">Stripe</bdi> שמתחיל ב-<code>sk_</code>, מפתח של <bdi dir="ltr">OpenAI</bdi>, או <code>service_role</code> של <bdi dir="ltr">Supabase</bdi> שייכים רק לשרת.</li>
+<li><strong>שימו לב לקידומות.</strong> ב-<bdi dir="ltr">Next.js</bdi> משתנה שמתחיל ב-<code>NEXT_PUBLIC_</code>, ובפרויקטי <bdi dir="ltr">Vite</bdi> משתנה שמתחיל ב-<code>VITE_</code>, נכנס לקוד שהדפדפן מקבל. אסור לשים קידומת כזאת על מפתח סודי (<a href="https://nextjs.org/docs/app/guides/environment-variables" rel="noopener" target="_blank">הסבר של <bdi dir="ltr">Next.js</bdi></a>, <a href="https://vite.dev/guide/env-and-mode" rel="noopener" target="_blank">הסבר של <bdi dir="ltr">Vite</bdi></a>).</li>
+<li><strong>קובץ <code>.env</code> לא עולה ל-<bdi dir="ltr">Git</bdi>.</strong> מוסיפים אותו ל-<code>.gitignore</code> לפני ה-<bdi dir="ltr">commit</bdi> הראשון. מחיקה בקומיט מאוחר יותר לא עוזרת, כי הוא נשאר בהיסטוריה.</li>
+<li><strong>מפתח שדלף מחליפים מיד (<bdi dir="ltr">Rotate</bdi>).</strong> לא מספיק למחוק אותו מהקוד. נכנסים לשירות, מבטלים את המפתח הישן ויוצרים חדש. בוטים סורקים את <bdi dir="ltr">GitHub</bdi> ומוצאים מפתחות תוך דקות.</li>
+<li><strong>מפעילים <a href="https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning" rel="noopener" target="_blank"><bdi dir="ltr">Secret scanning</bdi> ו-<bdi dir="ltr">Push protection</bdi> ב-<bdi dir="ltr">GitHub</bdi></a>.</strong> <bdi dir="ltr">GitHub</bdi> יחסום <bdi dir="ltr">push</bdi> שמכיל מפתח מוכר ויתריע על כאלה שכבר נמצאים בריפו.</li>
+<li><strong>מפתחות עם הרשאות מינימליות.</strong> אם השירות מאפשר, יוצרים מפתח שיכול רק את מה שצריך (למשל רק קריאה), ושמים תקרת שימוש או התראת תקציב אצל ספקי <bdi dir="ltr">AI</bdi>.</li>
+</ul>
+</section>
+<section class="level3">
+<h3 id="s23"><bdi dir="ltr">2. HTTPS</bdi> והתעבורה</h3>
+<ul>
+<li><strong><bdi dir="ltr">HTTPS</bdi> בכל מקום, בלי יוצא מן הכלל.</strong> <bdi dir="ltr">Vercel, Netlify</bdi> ו-<bdi dir="ltr">Cloudflare</bdi> נותנים תעודה בחינם ואוטומטית. מוודאים שכל כתובת <bdi dir="ltr">http</bdi> מפנה ל-<bdi dir="ltr">https</bdi>.</li>
+<li><strong><bdi dir="ltr">HSTS</bdi></strong> (<code>Strict-Transport-Security</code>): כותרת שאומרת לדפדפן להתחבר לאתר רק ב-<bdi dir="ltr">HTTPS</bdi> מעכשיו והלאה, וכך מונעת מתקפות שמורידות את החיבור ל-<bdi dir="ltr">HTTP</bdi> (<a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Strict-Transport-Security" rel="noopener" target="_blank"><bdi dir="ltr">MDN</bdi></a>).</li>
+<li><strong>אין תוכן מעורב (<bdi dir="ltr">Mixed content</bdi>).</strong> דף ב-<bdi dir="ltr">HTTPS</bdi> שטוען תמונה או סקריפט ב-<bdi dir="ltr">HTTP</bdi> פותח חור. כל המשאבים נטענים ב-<bdi dir="ltr">https</bdi>.</li>
+</ul>
+</section>
+<section class="level3">
+<h3 id="s24"><bdi dir="ltr">3</bdi>. מסד הנתונים והרשאות</h3>
+<ul>
+<li><strong>ב-<bdi dir="ltr">Supabase</bdi>: <a href="https://supabase.com/docs/guides/database/postgres/row-level-security" rel="noopener" target="_blank"><bdi dir="ltr">RLS</bdi></a> מופעל על כל טבלה, עם מדיניות (<bdi dir="ltr">Policy</bdi>) לכל פעולה.</strong> בלי <bdi dir="ltr">RLS</bdi>, כל מי שיש לו את ה-<bdi dir="ltr">anon key</bdi>, כלומר כל מבקר באתר, יכול לקרוא ולמחוק את כל הטבלה. ב-<bdi dir="ltr">Firebase</bdi> הדבר המקביל הוא <a href="https://firebase.google.com/docs/rules" rel="noopener" target="_blank"><bdi dir="ltr">Security Rules</bdi></a>, ואסור להשאיר אותן במצב <bdi dir="ltr">test</bdi> שפתוח לכולם.</li>
+<li><strong>בודקים הרשאה בשרת על כל בקשה.</strong> לא מספיק להסתיר כפתור "מחק" ממי שאינו מנהל. השרת צריך לבדוק בכל פעם: מי המשתמש, והאם מותר לו לגעת ברשומה הזאת. בדיקה קלאסית: שנו בכתובת <code>/orders/123</code> ל-<code>/orders/124</code> ותראו אם אתם רואים הזמנה של מישהו אחר. אם כן, יש לכם חור (<bdi dir="ltr">IDOR</bdi>).</li>
+<li><strong>לא מאמינים לשום דבר שמגיע מהדפדפן.</strong> מחיר, תפקיד (<bdi dir="ltr">role</bdi>), מזהה משתמש, הכול בודקים ומאמתים בצד השרת. ספריות כמו <a href="https://zod.dev/" rel="noopener" target="_blank"><bdi dir="ltr">Zod</bdi></a> עוזרות לבדוק שהנתונים בצורה הנכונה.</li>
+<li><strong>גיבויים.</strong> בודקים שיש גיבוי אוטומטי, יודעים איך משחזרים ממנו, ובודקים את זה לפחות פעם אחת לפני שצריך באמת.</li>
+</ul>
+</section>
+<section class="level3">
+<h3 id="s25"><bdi dir="ltr">4</bdi>. התקפות קלאסיות שצריך להכיר</h3>
+<ul>
+<li><strong><bdi dir="ltr">SQL Injection</bdi>:</strong> כשמכניסים קלט של משתמש ישירות לתוך שאילתת <bdi dir="ltr">SQL</bdi>, משתמש זדוני יכול להריץ פקודות משלו על מסד הנתונים. הפתרון: תמיד שאילתות עם פרמטרים (<bdi dir="ltr">Parameterized queries</bdi>) או <bdi dir="ltr">ORM</bdi>, אף פעם לא חיבור מחרוזות.</li>
+<li><strong><bdi dir="ltr">XSS (Cross-Site Scripting)</bdi>:</strong> כשמציגים קלט של משתמש כ-<bdi dir="ltr">HTML</bdi>, אפשר להשתיל סקריפט שירוץ אצל משתמשים אחרים ויגנוב להם את ההתחברות. <bdi dir="ltr">React</bdi> מגן כברירת מחדל, אבל <code>dangerouslySetInnerHTML</code> ו-<code>innerHTML</code> עוקפים את ההגנה. אם חייבים להציג <bdi dir="ltr">HTML</bdi>, מנקים אותו קודם עם <a href="https://github.com/cure53/DOMPurify" rel="noopener" target="_blank"><bdi dir="ltr">DOMPurify</bdi></a>.</li>
+<li><strong><bdi dir="ltr">CSRF</bdi>:</strong> אתר זר שגורם לדפדפן של המשתמש לשלוח בקשה לאתר שלכם בזמן שהוא מחובר. עוגיות עם <code>SameSite</code> ופריימוורקים מודרניים מטפלים ברוב המקרים, אבל כדאי לדעת שזה קיים.</li>
+<li><strong>ספאם ו-<bdi dir="ltr">Brute force</bdi>:</strong> בוטים שמנסים אלפי סיסמאות או ממלאים טפסים. מוסיפים הגבלת קצב (<bdi dir="ltr">Rate limiting</bdi>) על התחברות, הרשמה, טפסים וכל <bdi dir="ltr">endpoint</bdi> שעולה כסף (במיוחד קריאות ל-<bdi dir="ltr">AI</bdi>), ו-<bdi dir="ltr">CAPTCHA</bdi> כמו <a href="https://developers.cloudflare.com/turnstile/" rel="noopener" target="_blank"><bdi dir="ltr">Cloudflare Turnstile</bdi></a> על טפסים ציבוריים.</li>
+</ul>
+</section>
+<section class="level3">
+<h3 id="s26"><bdi dir="ltr">5</bdi>. עוגיות וכותרות אבטחה</h3>
+<ul>
+<li><strong>עוגיות התחברות עם שלושה דגלים:</strong> <code>HttpOnly</code> (קוד <bdi dir="ltr">JavaScript</bdi> לא יכול לקרוא אותה, אז <bdi dir="ltr">XSS</bdi> לא גונב אותה), <code>Secure</code> (נשלחת רק ב-<bdi dir="ltr">HTTPS</bdi>), ו-<code>SameSite=Lax</code> או <code>Strict</code> (מגן מ-<bdi dir="ltr">CSRF</bdi>). פרטים ב-<a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Cookies" rel="noopener" target="_blank"><bdi dir="ltr">MDN</bdi></a>.</li>
+<li><strong>לא שומרים טוקן התחברות ב-<bdi dir="ltr">localStorage</bdi></strong> אם אפשר להימנע. כל סקריפט בדף יכול לקרוא משם.</li>
+<li><strong>כותרות אבטחה בסיסיות:</strong>
+<ul>
+<li><code>Content-Security-Policy</code> (<bdi dir="ltr">CSP</bdi>): מגדירה מאילו מקורות מותר לטעון סקריפטים, ומקטינה מאוד את הנזק של <bdi dir="ltr">XSS</bdi>.</li>
+<li><code>frame-ancestors</code> ב-<bdi dir="ltr">CSP</bdi> (או <code>X-Frame-Options</code>): מונעת מאתרים אחרים להטמיע את האתר שלכם ב-<bdi dir="ltr">iframe</bdi> ולגרום למשתמשים ללחוץ על דברים בלי לדעת (<bdi dir="ltr">Clickjacking</bdi>).</li>
+<li><code>X-Content-Type-Options: nosniff</code>, ו-<code>Referrer-Policy: strict-origin-when-cross-origin</code>.</li>
+<li>בודקים את האתר בחינם ב-<a href="https://securityheaders.com/" rel="noopener" target="_blank"><bdi dir="ltr">securityheaders.com</bdi></a>.</li>
+</ul></li>
+<li><strong><bdi dir="ltr">CORS</bdi>:</strong> מגדיר אילו אתרים יכולים לקרוא ל-<bdi dir="ltr">API</bdi> שלכם מהדפדפן. <code>Access-Control-Allow-Origin: *</code> על <bdi dir="ltr">API</bdi> שמחזיר מידע פרטי זו טעות. מתירים רק את הדומיין שלכם (<a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS" rel="noopener" target="_blank"><bdi dir="ltr">MDN</bdi></a>).</li>
+</ul>
+</section>
+<section class="level3">
+<h3 id="s27"><bdi dir="ltr">6</bdi>. חשבונות, תלויות ותחזוקה</h3>
+<ul>
+<li><strong>אימות דו-שלבי (<bdi dir="ltr">2FA</bdi>) על כל חשבון:</strong> <bdi dir="ltr">GitHub</bdi>, אחסון, מסד נתונים, דומיין, מייל וספקי תשלום. מי שנכנס לחשבון ה-<bdi dir="ltr">GitHub</bdi> שלכם נכנס לכל השאר.</li>
+<li><strong>עדכון תלויות.</strong> מפעילים <a href="https://docs.github.com/en/code-security/dependabot" rel="noopener" target="_blank"><bdi dir="ltr">Dependabot</bdi></a> ב-<bdi dir="ltr">GitHub</bdi>, ומריצים <code>npm audit</code> מדי פעם. ספרייה ישנה עם חור ידוע היא דלת פתוחה.</li>
+<li><strong>לא מתקינים חבילות שה-<bdi dir="ltr">AI</bdi> המציא.</strong> לפעמים מודלים ממליצים על שם חבילה שלא קיימת, ותוקפים רושמים בדיוק את השמות האלה. בודקים ב-<bdi dir="ltr">npm</bdi> או ב-<bdi dir="ltr">PyPI</bdi> שהחבילה אמיתית, פופולרית ומתוחזקת.</li>
+<li><strong>אין מצב <bdi dir="ltr">Debug</bdi> בפרודקשן.</strong> הודעות שגיאה למשתמש כלליות ("משהו השתבש"), והפרטים המלאים נשמרים רק בלוגים.</li>
+<li><strong>לוגים בלי סודות.</strong> לא כותבים ללוג סיסמאות, טוקנים, מספרי כרטיס או מידע אישי מלא.</li>
+<li><strong>דפי ניהול ונתיבים פנימיים</strong> (כמו <code>/admin</code>) מוגנים בהתחברות ובהרשאה, לא רק "מוסתרים" בכתובת שאף אחד לא יודע.</li>
+<li><strong>העלאת קבצים:</strong> מגבילים סוג וגודל, לא מריצים קבצים שהועלו, ושומרים אותם באחסון נפרד (כמו <bdi dir="ltr">Supabase Storage</bdi> או <bdi dir="ltr">S3</bdi>) עם הרשאות.</li>
+</ul>
+</section>
+<section class="level3">
+<h3 id="s28"><bdi dir="ltr">7</bdi>. פרטיות</h3>
+<ul>
+<li><strong>אוספים רק מה שצריך.</strong> כל פרט שלא שמרתם הוא פרט שלא יכול לדלוף.</li>
+<li><strong>מדיניות פרטיות ותנאי שימוש</strong> כשאוספים מידע אישי. חנויות האפליקציות דורשות קישור למדיניות פרטיות.</li>
+<li><strong>בישראל חל <a href="https://www.gov.il/he/departments/the_privacy_protection_authority/govil-landing-page" rel="noopener" target="_blank">חוק הגנת הפרטיות</a> ותקנות אבטחת מידע</strong>, ובאירופה <bdi dir="ltr">GDPR</bdi>. אני לא עורך דין, אז אם אתם אוספים מידע רגיש (בריאות, כספים, ילדים) או הרבה משתמשים, כדאי להתייעץ עם מישהו שמבין בזה.</li>
+</ul>
+</section>
+<section class="level3">
+<h3 id="s29">בדיקה מהירה לפני עלייה לאוויר</h3>
+<ol type="1">
+<li>פתחו את הדף, לחצו <bdi dir="ltr">F12</bdi> וחפשו בטאב <bdi dir="ltr">Sources</bdi> ובטאב <bdi dir="ltr">Network</bdi> את המילים <code>sk_</code>, <code>secret</code>, <code>service_role</code> ו-<code>key</code>. לא אמור להופיע שום מפתח סודי.</li>
+<li>התנתקו ונסו לגשת לדף פנימי או ל-<bdi dir="ltr">API</bdi> ישירות. אמורים לקבל שגיאה.</li>
+<li>התחברו כמשתמש אחד ונסו לפתוח רשומה של משתמש אחר על ידי שינוי ה-<bdi dir="ltr">ID</bdi> בכתובת.</li>
+<li>ב-<bdi dir="ltr">Supabase</bdi> פתחו את <a href="https://supabase.com/docs/guides/database/database-advisors" rel="noopener" target="_blank"><bdi dir="ltr">Security Advisor</bdi></a> ובדקו שאין אזהרות על טבלאות בלי <bdi dir="ltr">RLS</bdi>.</li>
+<li>הריצו את הדומיין ב-<bdi dir="ltr">securityheaders.com</bdi>.</li>
+<li>ודאו ש-<code>.env</code> לא בריפו ושהגישה ל-<bdi dir="ltr">GitHub</bdi> מוגנת ב-<bdi dir="ltr">2FA</bdi>.</li>
+</ol>
+</section>
+</section>
+<section class="level2">
+<h2 id="s30">איך לעבוד נכון עם כלי <bdi dir="ltr">AI</bdi> לקוד</h2>
+<p>כלי <bdi dir="ltr">AI</bdi> כותבים קוד מהר, אבל הם לא יודעים מה אתם רוצים ולא אחראים על מה שעולה לאוויר. אתם כן. כמה הרגלים שחוסכים הרבה כאב ראש:</p>
+<ul>
+<li><strong>צעדים קטנים.</strong> בקשה אחת ברורה בכל פעם ("תוסיף כפתור התנתקות בתפריט") עובדת הרבה יותר טוב מ"תבנה לי אפליקציה שלמה". אחרי כל צעד בודקים שזה עובד.</li>
+<li><strong><bdi dir="ltr">Commit</bdi> לפני כל שינוי גדול.</strong> ככה אם ה-<bdi dir="ltr">AI</bdi> הרס משהו, חוזרים אחורה בשנייה במקום לנסות לשחזר.</li>
+<li><strong>קוראים את השינויים (<bdi dir="ltr">Diff</bdi>).</strong> לא צריך להבין כל שורה, אבל כן לראות אילו קבצים השתנו. אם ביקשתם לשנות צבע של כפתור וה-<bdi dir="ltr">AI</bdi> נגע בקובץ ההתחברות, עוצרים ושואלים למה.</li>
+<li><strong>מבקשים הסבר.</strong> "תסביר לי מה הקוד הזה עושה ולמה" זו אחת הבקשות הכי שימושיות. ככה לומדים, וככה תופסים טעויות.</li>
+<li><strong>נותנים הקשר.</strong> קובץ הוראות לפרויקט (כמו <code>CLAUDE.md</code>, <code>AGENTS.md</code> או <bdi dir="ltr">Cursor Rules</bdi>) עם הטכנולוגיות, המבנה והכללים שלכם חוסך לחזור על אותם דברים בכל שיחה.</li>
+<li><strong>לא מדביקים סודות לצ'אט.</strong> מפתחות <bdi dir="ltr">API</bdi>, סיסמאות וקבצי <code>.env</code> לא נכנסים לפרומפט. אם זה קרה, מחליפים את המפתח.</li>
+<li><strong>בודקים בסביבת בדיקה.</strong> משתמשים ב-<bdi dir="ltr">Preview deploy</bdi> של <bdi dir="ltr">Vercel</bdi> או <bdi dir="ltr">Netlify</bdi>, או בענף (<bdi dir="ltr">Branch</bdi>) נפרד, לפני שמעלים לפרודקשן.</li>
+<li><strong>כשמשהו נשבר, נותנים את השגיאה המלאה.</strong> מעתיקים את הודעת השגיאה מהטרמינל או מהקונסול של הדפדפן כמו שהיא, ולא "זה לא עובד".</li>
+<li><strong>לא מאמינים בעיוורון.</strong> <bdi dir="ltr">AI</bdi> ממציא לפעמים פונקציות, חבילות או הגדרות שלא קיימות, ונשמע בטוח לגמרי. משהו שנראה חשוד בודקים בתיעוד הרשמי.</li>
+<li><strong>מבקשים ביקורת אבטחה.</strong> בסוף פיצ'ר, שווה לבקש מה-<bdi dir="ltr">AI</bdi>: "תעבור על הקוד ותבדוק אם יש מפתחות חשופים, טבלאות בלי <bdi dir="ltr">RLS</bdi> או <bdi dir="ltr">API</bdi> בלי בדיקת הרשאות". זה לא תחליף לצ'קליסט למעלה, אבל זה תופס הרבה.</li>
+</ul>
+</section>
+<section class="level2">
+<h2 id="s31">טעויות נפוצות וקישורים שימושיים</h2>
+<section class="level3">
+<h3 id="s32">הטעויות שהכי הרבה רואים</h3>
+<ol type="1">
+<li><strong>מפתח סודי בקוד ה-<bdi dir="ltr">frontend</bdi> או ב-<bdi dir="ltr">GitHub</bdi>.</strong> הטעות הכי נפוצה והכי יקרה. ראו את הצ'קליסט.</li>
+<li><strong>טבלת <bdi dir="ltr">Supabase</bdi> בלי <bdi dir="ltr">RLS</bdi>.</strong> האתר נראה תקין, אבל כל אחד יכול לקרוא את כל המשתמשים.</li>
+<li><strong>אין גיבוי ואין <bdi dir="ltr">Git</bdi>.</strong> יום אחד ה-<bdi dir="ltr">AI</bdi> מוחק משהו, ואין לאן לחזור.</li>
+<li><strong>מתחילים מהטכנולוגיה הכי מסובכת.</strong> לרוב פרויקטים, <bdi dir="ltr">Next.js</bdi> או <bdi dir="ltr">Vite</bdi> על <bdi dir="ltr">Vercel/Netlify</bdi> עם <bdi dir="ltr">Supabase</bdi> מספיקים בהחלט.</li>
+<li><strong>בונים אפליקציה נייטיב כשאתר מספיק.</strong> אם אין צורך אמיתי בחנות האפליקציות, <bdi dir="ltr">PWA</bdi> או אתר רספונסיבי חוסכים הרבה זמן וכסף.</li>
+<li><strong>לא מגבילים קריאות ל-<bdi dir="ltr">AI</bdi>.</strong> <bdi dir="ltr">endpoint</bdi> פתוח שקורא ל-<bdi dir="ltr">OpenAI</bdi> או <bdi dir="ltr">Anthropic</bdi> בלי הגבלה יכול לייצר חשבון של אלפי דולרים בלילה אחד. שמים <bdi dir="ltr">Rate limiting</bdi> ותקרת תקציב אצל הספק.</li>
+<li><strong>מסתמכים על הדפדפן לבדיקות.</strong> אם המחיר, ההרשאה או האימות נבדקים רק ב-<bdi dir="ltr">frontend</bdi>, הם לא נבדקים בכלל.</li>
+<li><strong>מתעלמים מהלוגים.</strong> כשמשהו לא עובד, התשובה כמעט תמיד בלוגים של השרת או של פלטפורמת האחסון.</li>
+</ol>
+</section>
+<section class="level3">
+<h3 id="s33">קישורים שימושיים</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr class="header">
+<th>נושא</th>
+<th>קישור</th>
+<th>למה</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>יסודות ווב</td>
+<td><a href="https://developer.mozilla.org/" rel="noopener" target="_blank"><bdi dir="ltr">MDN Web Docs</bdi></a></td>
+<td>התיעוד הכי מדויק ל-<bdi dir="ltr">HTML, CSS, JavaScript</bdi> ו-<bdi dir="ltr">HTTP</bdi></td>
+</tr>
+<tr class="even">
+<td>אבטחה</td>
+<td><a href="https://owasp.org/www-project-top-ten/" rel="noopener" target="_blank"><bdi dir="ltr">OWASP Top 10</bdi></a></td>
+<td>רשימת הסיכונים הנפוצים באתרים</td>
+</tr>
+<tr class="odd">
+<td>אבטחה</td>
+<td><a href="https://cheatsheetseries.owasp.org/" rel="noopener" target="_blank"><bdi dir="ltr">OWASP Cheat Sheets</bdi></a></td>
+<td>הוראות קצרות לכל נושא אבטחה</td>
+</tr>
+<tr class="even">
+<td><bdi dir="ltr">Git</bdi></td>
+<td><a href="https://docs.github.com/" rel="noopener" target="_blank"><bdi dir="ltr">GitHub Docs</bdi></a></td>
+<td>כל מה שקשור ל-<bdi dir="ltr">GitHub</bdi>, כולל <bdi dir="ltr">Secret scanning</bdi> ו-<bdi dir="ltr">Dependabot</bdi></td>
+</tr>
+<tr class="odd">
+<td><bdi dir="ltr">React</bdi></td>
+<td><a href="https://react.dev/learn" rel="noopener" target="_blank"><bdi dir="ltr">react.dev</bdi></a></td>
+<td>המדריך הרשמי</td>
+</tr>
+<tr class="even">
+<td><bdi dir="ltr">Next.js</bdi></td>
+<td><a href="https://nextjs.org/docs" rel="noopener" target="_blank"><bdi dir="ltr">nextjs.org/docs</bdi></a></td>
+<td>התיעוד הרשמי</td>
+</tr>
+<tr class="odd">
+<td><bdi dir="ltr">Supabase</bdi></td>
+<td><a href="https://supabase.com/docs" rel="noopener" target="_blank"><bdi dir="ltr">supabase.com/docs</bdi></a></td>
+<td>כולל מדריכי <bdi dir="ltr">RLS</bdi> ו-<bdi dir="ltr">Auth</bdi></td>
+</tr>
+<tr class="even">
+<td>אחסון</td>
+<td><a href="https://vercel.com/docs" rel="noopener" target="_blank"><bdi dir="ltr">Vercel Docs</bdi></a>, <a href="https://docs.netlify.com/" rel="noopener" target="_blank"><bdi dir="ltr">Netlify Docs</bdi></a>, <a href="https://developers.cloudflare.com/" rel="noopener" target="_blank"><bdi dir="ltr">Cloudflare Docs</bdi></a></td>
+<td>התיעוד הרשמי של כל פלטפורמה</td>
+</tr>
+<tr class="odd">
+<td>אפליקציות</td>
+<td><a href="https://docs.expo.dev/" rel="noopener" target="_blank"><bdi dir="ltr">Expo Docs</bdi></a>, <a href="https://docs.flutter.dev/" rel="noopener" target="_blank"><bdi dir="ltr">Flutter Docs</bdi></a></td>
+<td>איפה להתחיל עם <bdi dir="ltr">React Native</bdi> ועם <bdi dir="ltr">Flutter</bdi></td>
+</tr>
+<tr class="even">
+<td>כותרות אבטחה</td>
+<td><a href="https://securityheaders.com/" rel="noopener" target="_blank"><bdi dir="ltr">securityheaders.com</bdi></a></td>
+<td>בדיקה מהירה של האתר שלכם</td>
+</tr>
+</tbody>
+</table></div>
+<p>הכלל האחרון: כשיש סתירה בין מה שה-<bdi dir="ltr">AI</bdi> אומר לבין התיעוד הרשמי, התיעוד הרשמי מנצח.</p>
+</section>
+</section>
+
+ </main>
+</div>
+<footer>© 2026 <a href="/">CTF Designs</a></footer>
+<button class="totop" id="totop" aria-label="חזרה למעלה">↑</button>
+<script>
+(function(){
+ var q=document.getElementById('q'),box=document.getElementById('results'),main=document.getElementById('content');
+ var toc=document.getElementById('toc'),menuBtn=document.getElementById('menuBtn');
+ var heads=[].slice.call(main.querySelectorAll('h2[id],h3[id]'));
+ function norm(s){return s.toLowerCase().replace(/[\u0591-\u05C7]/g,'').replace(/\s+/g,' ');}
+ var idx=heads.map(function(h){
+  var sec=h.parentNode,txt='';
+  [].forEach.call(sec.childNodes,function(c){if(c!==h&&!(c.nodeType===1&&c.tagName==='SECTION'))txt+=' '+(c.textContent||'');});
+  var parent='';
+  if(h.tagName==='H3'){var p=sec.parentNode;var ph=p&&p.querySelector(':scope>h2');if(ph)parent=ph.textContent;}
+  return {id:h.id,title:h.textContent,parent:parent,text:txt.replace(/\s+/g,' ').trim(),nt:norm(h.textContent),nx:norm(txt)};
+ });
+ function esc(s){return s.replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+ function hl(s,terms){var e=esc(s);terms.forEach(function(t){if(!t)return;var re=new RegExp('('+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');e=e.replace(re,'<mark>$1</mark>');});return e;}
+ var active=-1,cur=[];
+ function search(){
+  var v=norm(q.value.trim());active=-1;
+  if(!v){box.classList.remove('open');box.innerHTML='';return;}
+  var terms=v.split(' ').filter(Boolean);
+  cur=idx.map(function(e){
+   var all=e.nt+' '+e.nx;if(!terms.every(function(t){return all.indexOf(t)>-1;}))return null;
+   var score=terms.reduce(function(a,t){return a+(e.nt.indexOf(t)>-1?10:0)+(e.nx.split(t).length-1);},0);
+   return {e:e,score:score};
+  }).filter(Boolean).sort(function(a,b){return b.score-a.score;}).slice(0,25);
+  if(!cur.length){box.innerHTML='<div class="none">לא נמצאו תוצאות. נסו מילה אחרת, למשל באנגלית.</div>';box.classList.add('open');return;}
+  box.innerHTML=cur.map(function(r,i){
+   var e=r.e,low=e.nx,pos=-1;terms.some(function(t){pos=low.indexOf(t);return pos>-1;});
+   var snip='';if(pos>-1){var s=Math.max(0,pos-60);snip=(s>0?'…':'')+e.text.slice(s,pos+110)+'…';}else{snip=e.text.slice(0,140)+'…';}
+   return '<a href="#'+e.id+'" data-i="'+i+'" role="option">'+(e.parent?'<div class="rp">'+esc(e.parent)+'</div>':'')+'<div class="rt">'+hl(e.title,terms)+'</div><div class="rs">'+hl(snip,terms)+'</div></a>';
+  }).join('');
+  box.classList.add('open');
+ }
+ function clearMarks(){[].forEach.call(main.querySelectorAll('mark.hit'),function(m){var p=m.parentNode;p.replaceChild(document.createTextNode(m.textContent),m);p.normalize();});}
+ function markIn(id,terms){
+  clearMarks();var h=document.getElementById(id);if(!h)return;var sec=h.parentNode;
+  var w=document.createTreeWalker(sec,NodeFilter.SHOW_TEXT,null),nodes=[],n;
+  while((n=w.nextNode())){if(n.parentNode.closest('section')!==sec&&n.parentNode!==h)continue;nodes.push(n);}
+  var re=new RegExp('('+terms.map(function(t){return t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}).join('|')+')','gi'),first=null;
+  nodes.forEach(function(t){if(!re.test(t.nodeValue))return;re.lastIndex=0;var f=document.createDocumentFragment(),last=0,m,s=t.nodeValue;
+   while((m=re.exec(s))){f.appendChild(document.createTextNode(s.slice(last,m.index)));var mk=document.createElement('mark');mk.className='hit';mk.textContent=m[0];f.appendChild(mk);if(!first)first=mk;last=re.lastIndex;}
+   f.appendChild(document.createTextNode(s.slice(last)));t.parentNode.replaceChild(f,t);});
+  return first;
+ }
+ function go(i){var r=cur[i];if(!r)return;var terms=norm(q.value.trim()).split(' ').filter(Boolean);box.classList.remove('open');
+  var first=markIn(r.e.id,terms);history.replaceState(null,'','#'+r.e.id);
+  (first&&first.closest('section')!==null?first:document.getElementById(r.e.id)).scrollIntoView({behavior:'smooth',block:'center'});
+  toc.classList.remove('open');menuBtn.setAttribute('aria-expanded','false');}
+ q.addEventListener('input',search);
+ q.addEventListener('focus',function(){if(q.value.trim())search();});
+ q.addEventListener('keydown',function(e){
+  var items=box.querySelectorAll('a');
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(!items.length)return;e.preventDefault();active=(active+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;
+   [].forEach.call(items,function(a,j){a.classList.toggle('active',j===active);});items[active].scrollIntoView({block:'nearest'});}
+  else if(e.key==='Enter'){e.preventDefault();go(active<0?0:active);}
+  else if(e.key==='Escape'){q.value='';search();clearMarks();q.blur();}
+ });
+ box.addEventListener('click',function(e){var a=e.target.closest('a[data-i]');if(!a)return;e.preventDefault();go(+a.getAttribute('data-i'));});
+ document.addEventListener('click',function(e){if(!e.target.closest('.search'))box.classList.remove('open');});
+ document.addEventListener('keydown',function(e){if(e.key==='/'&&document.activeElement!==q&&!/input|textarea/i.test(document.activeElement.tagName)){e.preventDefault();q.focus();}});
+ menuBtn.addEventListener('click',function(){var o=toc.classList.toggle('open');menuBtn.setAttribute('aria-expanded',o?'true':'false');});
+ toc.addEventListener('click',function(e){if(e.target.closest('a')){toc.classList.remove('open');menuBtn.setAttribute('aria-expanded','false');}});
+ var links={};[].forEach.call(toc.querySelectorAll('a'),function(a){links[a.getAttribute('href').slice(1)]=a;});
+ if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){[].forEach.call(toc.querySelectorAll('a.current'),function(a){a.classList.remove('current');});var l=links[en.target.id];if(l)l.classList.add('current');}});},{rootMargin:'-80px 0px -70% 0px'});heads.forEach(function(h){io.observe(h);});}
+ var tt=document.getElementById('totop');window.addEventListener('scroll',function(){tt.classList.toggle('show',window.scrollY>800);},{passive:true});tt.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});
+})();
+</script>
+</body>
+</html>
